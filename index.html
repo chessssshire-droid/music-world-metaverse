@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Music Experience Engine — hệ thống giúp nghệ sĩ biến từng cột mốc âm nhạc thành một mùa tương tác và doanh thu cùng fandom." />
+  <title>Music Experience Engine</title>
+  <style>
+    :root{
+      --bg:#07080d;
+      --bg-soft:#0d0f17;
+      --card:#11141f;
+      --card-2:#151927;
+      --line:rgba(255,255,255,.10);
+      --text:#f6f7fb;
+      --muted:#a6acba;
+      --purple:#8f65ff;
+      --cyan:#58d8ff;
+      --pink:#ff69c7;
+      --green:#4de6ad;
+      --orange:#ffb45a;
+      --max:1180px;
+      --radius:24px;
+      --shadow:0 28px 90px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 82% 5%, rgba(143,101,255,.16), transparent 28%),
+        radial-gradient(circle at 12% 15%, rgba(88,216,255,.10), transparent 23%),
+        var(--bg);
+      font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height:1.65;
+      overflow-x:hidden;
+    }
+
+    a{color:inherit}
+    img,svg{display:block;max-width:100%}
+    button{font:inherit}
+
+    .noise{
+      position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:10;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+    }
+
+    .nav{
+      position:fixed;top:18px;left:50%;transform:translateX(-50%);
+      width:min(calc(100% - 28px), 1040px);
+      z-index:30;
+      display:flex;align-items:center;justify-content:space-between;gap:18px;
+      padding:12px 14px 12px 18px;
+      background:rgba(10,12,18,.74);
+      border:1px solid var(--line);
+      border-radius:999px;
+      backdrop-filter:blur(18px);
+      box-shadow:0 18px 50px rgba(0,0,0,.25);
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;
+      letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+    }
+    .brand-mark{
+      width:28px;height:28px;border-radius:10px;
+      background:conic-gradient(from 180deg,var(--purple),var(--cyan),var(--pink),var(--purple));
+      box-shadow:0 0 32px rgba(143,101,255,.5);
+    }
+    .nav-links{display:flex;align-items:center;gap:6px}
+    .nav-links a{
+      text-decoration:none;color:var(--muted);font-size:13px;font-weight:650;
+      padding:9px 12px;border-radius:999px;transition:.2s ease;
+    }
+    .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.07);color:#fff}
+    .nav-cta{
+      text-decoration:none;font-weight:800;font-size:13px;
+      padding:10px 15px;border-radius:999px;
+      background:linear-gradient(135deg,var(--purple),#6d4deb);
+      box-shadow:0 10px 30px rgba(143,101,255,.28);
+    }
+
+    .wrap{width:min(calc(100% - 40px),var(--max));margin:auto}
+    section{padding:108px 0;border-top:1px solid rgba(255,255,255,.045)}
+    section:first-of-type{border-top:0}
+    .section-head{max-width:770px;margin-bottom:42px}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      color:#d6d9e2;font-size:12px;font-weight:800;
+      text-transform:uppercase;letter-spacing:.18em;margin-bottom:16px;
+    }
+    .eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,var(--purple),var(--cyan))}
+    h1,h2,h3,p{margin-top:0}
+    h1{
+      font-size:clamp(52px,7.5vw,102px);
+      line-height:.96;letter-spacing:-.065em;margin-bottom:28px;max-width:980px;
+    }
+    h2{
+      font-size:clamp(34px,4vw,58px);
+      line-height:1.04;letter-spacing:-.045em;margin-bottom:20px;
+    }
+    h3{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin-bottom:10px}
+    .lead{
+      max-width:760px;color:#d2d5de;font-size:clamp(18px,2vw,23px);line-height:1.55;
+    }
+    .muted{color:var(--muted)}
+    .accent{
+      background:linear-gradient(100deg,#fff 12%,#d7cfff 38%,#9ce8ff 74%,#fff);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .highlight{color:#fff;font-weight:750}
+
+    .hero{min-height:100svh;display:flex;align-items:center;padding:150px 0 80px;position:relative}
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:58px;align-items:center}
+    .hero-copy{position:relative;z-index:2}
+    .hero-copy .intro{font-size:18px;color:var(--muted);max-width:680px;margin-bottom:28px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      min-height:48px;padding:0 19px;border-radius:14px;text-decoration:none;
+      font-weight:800;border:1px solid var(--line);transition:.2s ease;
+    }
+    .btn-primary{background:linear-gradient(135deg,var(--purple),#6748db);border-color:transparent}
+    .btn-secondary{background:rgba(255,255,255,.04)}
+    .btn:hover{transform:translateY(-2px)}
+
+    .hero-visual{
+      position:relative;min-height:600px;border-radius:34px;overflow:hidden;
+      border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow);
+      background:
+        radial-gradient(circle at 50% 22%,rgba(255,255,255,.22),transparent 13%),
+        linear-gradient(180deg,#151026 0%,#0b1021 55%,#07080d 100%);
+    }
+    .hero-visual::before{
+      content:"";position:absolute;inset:-30%;
+      background:conic-gradient(from 200deg,transparent 0 22%,rgba(88,216,255,.16) 24%,transparent 29% 48%,rgba(143,101,255,.22) 52%,transparent 59%);
+      animation:rotate 18s linear infinite;
+    }
+    @keyframes rotate{to{transform:rotate(360deg)}}
+    .hero-caption{
+      position:absolute;left:24px;right:24px;bottom:24px;
+      display:flex;justify-content:space-between;gap:16px;align-items:flex-end;
+      padding:18px 18px;border:1px solid var(--line);border-radius:18px;
+      background:rgba(8,10,16,.68);backdrop-filter:blur(16px);z-index:5;
+    }
+    .hero-caption strong{font-size:14px}
+    .hero-caption span{font-size:12px;color:var(--muted)}
+    .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5f7e;box-shadow:0 0 18px #ff5f7e;margin-right:7px}
+    .stage-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+
+    .proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+    .proof-card{
+      min-height:166px;padding:24px;border-radius:22px;border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+    }
+    .proof-num{
+      font-size:46px;line-height:1;font-weight:900;letter-spacing:-.055em;margin-bottom:12px;
+      background:linear-gradient(120deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .proof-card:nth-child(2) .proof-num{background:linear-gradient(120deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .proof-card:nth-child(3) .proof-num{background:linear-gradient(120deg,#fff,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .proof-card p{margin:0;color:var(--muted);font-size:14px}
+    .proof-card a{font-size:12px;color:#dce0ec;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.28)}
+
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+    .panel{
+      border-radius:var(--radius);border:1px solid var(--line);background:var(--card);
+      box-shadow:var(--shadow);overflow:hidden;
+    }
+    .panel-pad{padding:28px}
+    .journey{
+      padding:32px;
+      background:
+        radial-gradient(circle at 95% 0%,rgba(143,101,255,.16),transparent 38%),
+        linear-gradient(180deg,#111522,#0c0f17);
+    }
+    .journey-row{
+      display:grid;grid-template-columns:86px 1fr auto;gap:18px;align-items:center;
+      padding:16px 0;border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .journey-row:last-child{border-bottom:0}
+    .journey-index{font-size:12px;color:#71798c;font-weight:900;letter-spacing:.12em}
+    .journey-channel{font-weight:800}
+    .journey-task{color:var(--muted);font-size:13px}
+    .status{
+      font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+      color:#ffb9c8;background:rgba(255,105,199,.12);border:1px solid rgba(255,105,199,.22);
+      padding:6px 8px;border-radius:999px;
+    }
+
+    .quote{
+      padding:28px;border-left:3px solid var(--purple);background:rgba(143,101,255,.07);
+      border-radius:0 20px 20px 0;font-size:23px;line-height:1.45;font-weight:750;
+      letter-spacing:-.02em;margin-top:28px;
+    }
+
+    .gap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .gap-card{
+      padding:22px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.025);
+    }
+    .gap-card small{color:#70788a;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+    .gap-card h3{margin-top:12px}
+    .gap-card p{color:var(--muted);font-size:14px;margin-bottom:0}
+    .connector{
+      position:relative;margin-top:22px;border-radius:26px;overflow:hidden;
+      background:linear-gradient(120deg,rgba(143,101,255,.14),rgba(88,216,255,.08));
+      border:1px solid rgba(143,101,255,.26);padding:28px;
+    }
+    .connector-grid{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px}
+    .connector-node{
+      min-height:116px;border-radius:18px;background:rgba(10,12,19,.75);border:1px solid var(--line);
+      display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:850;
+    }
+    .arrow{font-size:28px;color:var(--cyan)}
+
+    .season-visual{
+      min-height:480px;padding:34px;display:flex;align-items:center;justify-content:center;
+      background:
+        radial-gradient(circle at center,rgba(143,101,255,.16),transparent 34%),
+        linear-gradient(180deg,#111522,#0c0f17);
+    }
+    .season-wheel{position:relative;width:min(410px,100%);aspect-ratio:1}
+    .season-wheel::before{
+      content:"";position:absolute;inset:18%;border-radius:50%;
+      border:1px solid rgba(255,255,255,.16);box-shadow:0 0 70px rgba(143,101,255,.16);
+    }
+    .season-center{
+      position:absolute;inset:32%;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;
+      background:linear-gradient(145deg,#8f65ff,#452b91);font-weight:900;box-shadow:0 18px 60px rgba(143,101,255,.34);
+    }
+    .season-node{
+      position:absolute;width:128px;padding:12px 10px;border-radius:16px;text-align:center;
+      background:#121623;border:1px solid var(--line);font-size:12px;font-weight:800;
+    }
+    .season-node:nth-child(2){top:0;left:50%;transform:translateX(-50%)}
+    .season-node:nth-child(3){top:25%;right:-4%}
+    .season-node:nth-child(4){bottom:12%;right:3%}
+    .season-node:nth-child(5){bottom:0;left:50%;transform:translateX(-50%)}
+    .season-node:nth-child(6){bottom:12%;left:3%}
+    .season-node:nth-child(7){top:25%;left:-4%}
+
+    .modules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+    .module{
+      position:relative;min-height:245px;padding:22px;border-radius:22px;overflow:hidden;
+      border:1px solid var(--line);background:linear-gradient(180deg,#131725,#0d1018);
+    }
+    .module::after{
+      content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-65px;bottom:-70px;
+      background:radial-gradient(circle,rgba(143,101,255,.24),transparent 68%);
+    }
+    .module-icon{
+      width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:34px;
+      background:rgba(143,101,255,.13);border:1px solid rgba(143,101,255,.26);font-size:20px;
+    }
+    .module p{font-size:14px;color:var(--muted);margin-bottom:0}
+
+    .principles{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .big-rule{
+      min-height:430px;padding:34px;border-radius:28px;border:1px solid rgba(88,216,255,.2);
+      background:
+        radial-gradient(circle at 80% 20%,rgba(88,216,255,.16),transparent 32%),
+        linear-gradient(145deg,#121725,#0b0f17);
+      display:flex;flex-direction:column;justify-content:flex-end;
+    }
+    .big-rule .rule-num{font-size:120px;line-height:.8;font-weight:950;color:rgba(255,255,255,.06);letter-spacing:-.08em}
+    .big-rule h3{font-size:34px;max-width:580px}
+    .rule-stack{display:grid;gap:14px}
+    .rule{
+      padding:22px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.025);
+    }
+    .rule strong{display:block;margin-bottom:5px}
+    .rule span{font-size:14px;color:var(--muted)}
+
+    .revenue-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .revenue{
+      min-height:340px;padding:28px;border-radius:24px;border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    }
+    .revenue:nth-child(1){box-shadow:inset 0 3px 0 var(--purple)}
+    .revenue:nth-child(2){box-shadow:inset 0 3px 0 var(--pink)}
+    .revenue:nth-child(3){box-shadow:inset 0 3px 0 var(--cyan)}
+    .revenue ul{padding-left:18px;color:var(--muted)}
+    .revenue li{margin:8px 0}
+    .formula{
+      margin-top:20px;padding:22px;border-radius:20px;text-align:center;font-weight:900;
+      border:1px solid rgba(77,230,173,.22);background:rgba(77,230,173,.07);color:#caffeb;
+    }
+
+    .rights-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+    .rights-card{
+      padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line);
+    }
+    .rights-card .num{font-size:12px;font-weight:900;color:var(--purple);letter-spacing:.15em}
+    .rights-card p{color:var(--muted);font-size:14px;margin-bottom:0}
+
+    .pilot-shell{
+      display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:stretch;
+    }
+    .pilot-card{
+      padding:30px;border-radius:28px;border:1px solid var(--line);background:var(--card);
+    }
+    .pilot-stack{display:grid;gap:11px;margin-top:22px}
+    .pilot-step{
+      display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:15px;
+      background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+    }
+    .pilot-step span:first-child{
+      width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;
+      background:rgba(143,101,255,.15);color:#d9d0ff;font-size:12px;font-weight:900;
+    }
+    .gate{
+      min-height:100%;padding:34px;border-radius:28px;position:relative;overflow:hidden;
+      background:
+        radial-gradient(circle at 85% 15%,rgba(255,105,199,.18),transparent 30%),
+        linear-gradient(145deg,#161326,#0d1018);
+      border:1px solid rgba(255,105,199,.20);
+    }
+    .gate h3{font-size:34px;max-width:520px}
+    .gate-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px}
+    .gate-item{
+      min-height:150px;padding:18px;border-radius:18px;background:rgba(7,8,13,.48);
+      border:1px solid var(--line);
+    }
+    .gate-item strong{font-size:28px;display:block;margin-bottom:8px}
+    .gate-item span{font-size:13px;color:var(--muted)}
+
+    .proscons{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .list-card{
+      padding:30px;border-radius:26px;border:1px solid var(--line);background:var(--card);
+    }
+    .list-card.pro{box-shadow:inset 0 3px 0 var(--green)}
+    .list-card.con{box-shadow:inset 0 3px 0 var(--orange)}
+    .clean-list{list-style:none;padding:0;margin:20px 0 0}
+    .clean-list li{
+      position:relative;padding:13px 0 13px 32px;border-bottom:1px solid rgba(255,255,255,.06);
+      color:#d5d9e3;
+    }
+    .clean-list li:last-child{border-bottom:0}
+    .clean-list li::before{
+      position:absolute;left:0;top:13px;width:21px;height:21px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:900;
+    }
+    .pro .clean-list li::before{content:"+";background:rgba(77,230,173,.13);color:var(--green)}
+    .con .clean-list li::before{content:"!";background:rgba(255,180,90,.12);color:var(--orange)}
+
+    .future{
+      display:grid;grid-template-columns:1fr 1fr;gap:18px;
+    }
+    .future-card{
+      padding:28px;border-radius:24px;background:rgba(255,255,255,.025);border:1px solid var(--line);
+    }
+    .future-card p{color:var(--muted)}
+    .tag{
+      display:inline-flex;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:850;
+      text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.06);color:#d9dde8;margin-bottom:16px;
+    }
+
+    .final{
+      text-align:center;padding:130px 0 150px;position:relative;overflow:hidden;
+    }
+    .final::before{
+      content:"";position:absolute;width:720px;height:720px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);
+      background:radial-gradient(circle,rgba(143,101,255,.17),transparent 65%);pointer-events:none;
+    }
+    .final-inner{position:relative;z-index:2;max-width:980px;margin:auto}
+    .final h2{font-size:clamp(48px,7vw,90px)}
+    .final p{max-width:760px;margin:0 auto 28px;color:#cdd1dc;font-size:20px}
+    .decision{
+      display:inline-grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px;
+      width:min(760px,100%);
+    }
+    .decision div{
+      padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+      font-weight:800;font-size:14px;
+    }
+
+    footer{
+      padding:34px 0 50px;border-top:1px solid var(--line);color:#808797;font-size:12px;
+    }
+    .footer-grid{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+    .sources{display:flex;gap:14px;flex-wrap:wrap}
+    .sources a{color:#aeb5c4;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
+
+    .reveal{opacity:0;transform:translateY(18px);transition:.65s ease}
+    .reveal.show{opacity:1;transform:none}
+
+    @media (max-width:980px){
+      .nav-links{display:none}
+      .hero-grid,.split,.pilot-shell,.principles{grid-template-columns:1fr}
+      .hero-visual{min-height:520px}
+      .proof-grid,.gap-grid,.revenue-grid,.rights-grid{grid-template-columns:1fr 1fr}
+      .modules{grid-template-columns:1fr 1fr}
+      .pilot-shell{gap:16px}
+      .gate-list{grid-template-columns:1fr}
+    }
+
+    @media (max-width:640px){
+      .wrap{width:min(calc(100% - 26px),var(--max))}
+      section{padding:78px 0}
+      .nav{top:10px}
+      .brand span{display:none}
+      .nav-cta{font-size:12px;padding:9px 12px}
+      .hero{padding-top:105px}
+      .hero-grid{gap:30px}
+      .hero-visual{min-height:430px}
+      .hero-caption{left:14px;right:14px;bottom:14px}
+      .proof-grid,.gap-grid,.revenue-grid,.rights-grid,.proscons,.future{grid-template-columns:1fr}
+      .modules{grid-template-columns:1fr}
+      .connector-grid{grid-template-columns:1fr}
+      .arrow{transform:rotate(90deg);text-align:center}
+      .season-node{width:105px;font-size:10px}
+      .journey-row{grid-template-columns:55px 1fr}
+      .journey-row .status{grid-column:2}
+      .decision{grid-template-columns:1fr}
+      .footer-grid{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <nav class="nav">
+    <div class="brand"><span class="brand-mark"></span><span>Music Experience Engine</span></div>
+    <div class="nav-links">
+      <a href="#problem">Bài toán</a>
+      <a href="#solution">Giải pháp</a>
+      <a href="#business">Kinh doanh</a>
+      <a href="#pilot">Pilot</a>
+    </div>
+    <a class="nav-cta" href="#decision">Đề xuất triển khai</a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Artist × Fandom × Interaction</div>
+          <h1>Music<br><span class="accent">Experience Engine</span></h1>
+          <p class="lead">Biến mỗi cột mốc âm nhạc thành một mùa tương tác và doanh thu cùng fandom.</p>
+          <p class="intro">Không xây một thế giới ảo rồi chờ người dùng bước vào. Bắt đầu từ một nghệ sĩ, một cộng đồng có thật và một hoạt động đang có nhu cầu.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#solution">Xem mô hình</a>
+            <a class="btn btn-secondary" href="#pilot">Xem pilot đề xuất</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="Minh họa sân khấu âm nhạc tương tác">
+          <svg class="stage-svg" viewBox="0 0 760 820" role="img" aria-labelledby="stageTitle stageDesc">
+            <title id="stageTitle">Sân khấu âm nhạc tương tác</title>
+            <desc id="stageDesc">Nghệ sĩ trên sân khấu, ánh sáng và cộng đồng người hâm mộ đang cùng tham gia.</desc>
+            <defs>
+              <linearGradient id="beamA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a985ff" stop-opacity=".75"/>
+                <stop offset="1" stop-color="#a985ff" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="beamB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#58d8ff" stop-opacity=".75"/>
+                <stop offset="1" stop-color="#58d8ff" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="glow">
+                <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+                <stop offset=".18" stop-color="#c8baff" stop-opacity=".7"/>
+                <stop offset="1" stop-color="#8f65ff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+            </defs>
+
+            <ellipse cx="380" cy="300" rx="250" ry="210" fill="url(#glow)" opacity=".45" filter="url(#blur)"/>
+            <path d="M165 20 L315 570 L60 570 Z" fill="url(#beamA)" opacity=".35"/>
+            <path d="M595 20 L445 570 L700 570 Z" fill="url(#beamB)" opacity=".34"/>
+            <path d="M310 0 L372 560 L210 560 Z" fill="url(#beamB)" opacity=".22"/>
+            <path d="M450 0 L388 560 L550 560 Z" fill="url(#beamA)" opacity=".24"/>
+
+            <g opacity=".9">
+              <circle cx="126" cy="76" r="7" fill="#fff"/>
+              <circle cx="220" cy="48" r="5" fill="#8f65ff"/>
+              <circle cx="380" cy="70" r="7" fill="#58d8ff"/>
+              <circle cx="540" cy="48" r="5" fill="#ff69c7"/>
+              <circle cx="634" cy="76" r="7" fill="#fff"/>
+            </g>
+
+            <rect x="100" y="370" width="560" height="20" rx="10" fill="#22293a"/>
+            <rect x="145" y="400" width="470" height="64" rx="14" fill="#121826" stroke="#394259"/>
+            <rect x="170" y="424" width="420" height="16" rx="8" fill="url(#beamA)" opacity=".75"/>
+
+            <g transform="translate(380 300)">
+              <circle cx="0" cy="0" r="34" fill="#cfd4df"/>
+              <path d="M-34 54 Q0 30 34 54 L44 160 L-44 160 Z" fill="#f0f2f7"/>
+              <path d="M-24 72 L-75 145" stroke="#f0f2f7" stroke-width="18" stroke-linecap="round"/>
+              <path d="M24 72 L76 120" stroke="#f0f2f7" stroke-width="18" stroke-linecap="round"/>
+              <rect x="62" y="104" width="8" height="78" rx="4" fill="#cbd0db"/>
+              <circle cx="66" cy="98" r="7" fill="#58d8ff"/>
+            </g>
+
+            <g fill="#0b0d13">
+              <circle cx="65" cy="650" r="31"/><path d="M18 820 Q20 690 65 680 Q110 690 112 820Z"/>
+              <circle cx="152" cy="620" r="34"/><path d="M95 820 Q100 665 152 655 Q205 665 210 820Z"/>
+              <circle cx="250" cy="670" r="32"/><path d="M200 820 Q201 710 250 700 Q300 710 302 820Z"/>
+              <circle cx="350" cy="625" r="38"/><path d="M287 820 Q295 674 350 663 Q407 675 414 820Z"/>
+              <circle cx="455" cy="664" r="32"/><path d="M404 820 Q408 705 455 695 Q505 706 508 820Z"/>
+              <circle cx="560" cy="615" r="35"/><path d="M500 820 Q506 663 560 652 Q616 664 622 820Z"/>
+              <circle cx="670" cy="655" r="32"/><path d="M620 820 Q622 697 670 686 Q720 699 724 820Z"/>
+            </g>
+
+            <g stroke-linecap="round" stroke-width="14">
+              <path d="M150 665 L118 566" stroke="#0b0d13"/>
+              <path d="M347 671 L316 548" stroke="#0b0d13"/>
+              <path d="M562 661 L602 550" stroke="#0b0d13"/>
+              <path d="M670 700 L700 610" stroke="#0b0d13"/>
+            </g>
+
+            <g>
+              <rect x="104" y="520" width="42" height="72" rx="8" fill="#161b27" stroke="#58d8ff"/>
+              <rect x="299" y="500" width="43" height="75" rx="8" fill="#161b27" stroke="#ff69c7"/>
+              <rect x="584" y="505" width="43" height="75" rx="8" fill="#161b27" stroke="#8f65ff"/>
+            </g>
+
+            <g opacity=".75">
+              <circle cx="85" cy="540" r="4" fill="#58d8ff"/>
+              <circle cx="120" cy="500" r="3" fill="#8f65ff"/>
+              <circle cx="265" cy="535" r="4" fill="#ff69c7"/>
+              <circle cx="480" cy="515" r="3" fill="#58d8ff"/>
+              <circle cx="650" cy="500" r="4" fill="#8f65ff"/>
+              <path d="M80 540 C180 480,250 520,330 470" fill="none" stroke="#58d8ff" stroke-width="2" stroke-dasharray="4 8"/>
+              <path d="M650 500 C560 440,500 500,420 455" fill="none" stroke="#ff69c7" stroke-width="2" stroke-dasharray="4 8"/>
+            </g>
+          </svg>
+          <div class="hero-caption">
+            <div><strong><span class="live-dot"></span>Artist Season đang diễn ra</strong><br><span>Listening Room · Fan Vote · Membership Drop</span></div>
+            <span>2.846 fan tham gia</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Tín hiệu thị trường</div>
+          <h2>Một nhóm nhỏ, nhưng có mức độ gắn kết và khả năng chi trả cao.</h2>
+          <p class="lead">Cơ hội không nằm ở toàn bộ người nghe nhạc. Nó nằm ở những fan sẵn sàng dành thời gian, tham gia hoạt động và chi trả để được đến gần nghệ sĩ hơn.</p>
+        </div>
+        <div class="proof-grid">
+          <article class="proof-card reveal">
+            <div class="proof-num">20%</div>
+            <p>Tỷ lệ superfan trong nhóm người nghe nhạc tại Mỹ năm 2024.</p>
+            <a href="https://luminatedata.com/blog/supercharge-your-super-fan-strategy/" target="_blank" rel="noopener">Nguồn: Luminate</a>
+          </article>
+          <article class="proof-card reveal">
+            <div class="proof-num">73%</div>
+            <p>Superfan từng mua merchandise vật lý, so với 26% ở nhóm nghe nhạc nói chung.</p>
+            <a href="https://luminatedata.com/blog/supercharge-your-super-fan-strategy/" target="_blank" rel="noopener">Nguồn: Luminate</a>
+          </article>
+          <article class="proof-card reveal">
+            <div class="proof-num">82%</div>
+            <p>Giá trị trung bình mỗi giao dịch trên Bandcamp được chuyển đến nghệ sĩ hoặc hãng đĩa.</p>
+            <a href="https://bandcamp.com/about" target="_blank" rel="noopener">Nguồn: Bandcamp</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="wrap split">
+        <div class="reveal">
+          <div class="eyebrow">Bài toán</div>
+          <h2>Nghệ sĩ có khán giả, nhưng hành trình của fandom đang bị chia nhỏ.</h2>
+          <p class="lead">Độ phủ có thể lớn. Nhưng dữ liệu, hoạt động và giao dịch của người hâm mộ lại nằm rải rác trên nhiều kênh.</p>
+          <p class="muted">Nghệ sĩ khó nhận diện nhóm fan gắn kết nhất, khó nối nội dung với giao dịch và khó duy trì một mối quan hệ nhất quán giữa hai lần ra mắt sản phẩm.</p>
+          <div class="quote">Khoảng trống không phải thiếu thêm một kênh truyền thông. Nghệ sĩ đang thiếu một hệ thống để vận hành mối quan hệ với fandom.</div>
+        </div>
+
+        <div class="panel journey reveal" aria-label="Hành trình fandom đang bị phân mảnh">
+          <div class="journey-row">
+            <div class="journey-index">01</div>
+            <div><div class="journey-channel">Streaming</div><div class="journey-task">Nghe nhạc</div></div>
+            <span class="status">Dữ liệu rời</span>
+          </div>
+          <div class="journey-row">
+            <div class="journey-index">02</div>
+            <div><div class="journey-channel">Social Media</div><div class="journey-task">Theo dõi nội dung</div></div>
+            <span class="status">Phụ thuộc nền tảng</span>
+          </div>
+          <div class="journey-row">
+            <div class="journey-index">03</div>
+            <div><div class="journey-channel">Livestream</div><div class="journey-task">Giao lưu ngắn hạn</div></div>
+            <span class="status">Khó ghi nhận</span>
+          </div>
+          <div class="journey-row">
+            <div class="journey-index">04</div>
+            <div><div class="journey-channel">Ticketing</div><div class="journey-task">Mua vé</div></div>
+            <span class="status">Tách khỏi community</span>
+          </div>
+          <div class="journey-row">
+            <div class="journey-index">05</div>
+            <div><div class="journey-channel">E-commerce</div><div class="journey-task">Mua merchandise</div></div>
+            <span class="status">Thiếu hồ sơ fan</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Khoảng trống</div>
+          <h2>Không thiếu công cụ. Thiếu một vòng vận hành thống nhất.</h2>
+        </div>
+
+        <div class="gap-grid">
+          <article class="gap-card reveal"><small>Streaming</small><h3>Phân phối âm nhạc</h3><p>Giỏi ở việc nghe và khám phá, chưa giải quyết sâu bài toán cộng đồng.</p></article>
+          <article class="gap-card reveal"><small>Social & Livestream</small><h3>Tạo độ phủ</h3><p>Giỏi ở nội dung và reach, nhưng phần lớn tương tác trôi qua và khó tích lũy.</p></article>
+          <article class="gap-card reveal"><small>Commerce</small><h3>Xử lý giao dịch</h3><p>Giỏi ở bán vé và sản phẩm, nhưng chưa kết nối với lịch sử gắn kết của từng fan.</p></article>
+        </div>
+
+        <div class="connector reveal">
+          <div class="connector-grid">
+            <div class="connector-node">Interaction<br><span class="muted">Fan cùng tác động</span></div>
+            <div class="arrow">→</div>
+            <div class="connector-node">Fan Identity<br><span class="muted">Lịch sử được ghi nhận</span></div>
+            <div class="arrow">→</div>
+            <div class="connector-node">Commerce<br><span class="muted">Tương tác nối với giao dịch</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="solution">
+      <div class="wrap split">
+        <div class="panel season-visual reveal">
+          <div class="season-wheel" aria-label="Mô hình vận hành Artist Season">
+            <div class="season-center">ARTIST<br>SEASON</div>
+            <div class="season-node">Single / Album</div>
+            <div class="season-node">Fan Meeting</div>
+            <div class="season-node">Mini Concert</div>
+            <div class="season-node">Merch Drop</div>
+            <div class="season-node">Anniversary</div>
+            <div class="season-node">Brand Collab</div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="eyebrow">Giải pháp</div>
+          <h2>Một hệ thống lõi, nhiều mùa hoạt động.</h2>
+          <p class="lead">Music Experience Engine giúp nghệ sĩ và công ty quản lý nhanh chóng triển khai hoạt động theo từng cột mốc thực tế.</p>
+          <p class="muted">Không cần duy trì một thế giới đông đúc mỗi ngày. Khi có nội dung đủ sức hút, hệ thống được kích hoạt bằng tổ hợp module phù hợp với mục tiêu của mùa đó.</p>
+          <div class="quote">Nghệ sĩ tạo ra lý do để fandom bước vào. Hệ thống giúp hoạt động đó được vận hành, đo lường và thương mại hóa.</div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="modules">
+          <article class="module reveal">
+            <div class="module-icon">♫</div>
+            <h3>Listening Room</h3>
+            <p>Biến việc phát hành nhạc từ hành vi nghe cá nhân thành một sự kiện cộng đồng.</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-icon">✦</div>
+            <h3>Interactive Stage</h3>
+            <p>Fan bình chọn, kích hoạt hiệu ứng, mở khóa encore và cùng tác động đến trải nghiệm.</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-icon">◎</div>
+            <h3>Fan Identity</h3>
+            <p>Lưu lại lịch sử tham gia, quyền lợi, membership và mức độ đồng hành của từng fan.</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-icon">↗</div>
+            <h3>Artist Dashboard</h3>
+            <p>Kết nối dữ liệu cộng đồng, nội dung và doanh thu để hỗ trợ quyết định tiếp theo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Khác biệt</div>
+          <h2>Không dùng 3D để làm đẹp một livestream.</h2>
+          <p class="lead">3D chỉ xuất hiện khi tạo được khả năng mà giao diện thông thường không làm tốt bằng.</p>
+        </div>
+
+        <div class="principles">
+          <div class="big-rule reveal">
+            <div class="rule-num">01</div>
+            <h3>3D là một lựa chọn.<br>Tương tác là điều bắt buộc.</h3>
+            <p class="muted">Nghe nhạc, mua vé hay quản lý membership vẫn nên dùng giao diện 2D khi đó là phương án thuận tiện hơn.</p>
+          </div>
+          <div class="rule-stack">
+            <article class="rule reveal"><strong>Collective Interaction</strong><span>Hành vi của cả fandom tạo ra một kết quả chung.</span></article>
+            <article class="rule reveal"><strong>Persistent Fan Identity</strong><span>Đóng góp được lưu lại xuyên suốt nhiều mùa hoạt động.</span></article>
+            <article class="rule reveal"><strong>Connected Commerce</strong><span>Tương tác được nối với quyền lợi, membership và giao dịch.</span></article>
+            <article class="rule reveal"><strong>Modular Deployment</strong><span>Mỗi mùa được triển khai từ hệ thống có sẵn, không xây lại toàn bộ.</span></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="business">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Mô hình kinh doanh</div>
+          <h2>Ba bên cùng tham gia vào một hệ sinh thái doanh thu.</h2>
+        </div>
+
+        <div class="revenue-grid">
+          <article class="revenue reveal">
+            <h3>Nghệ sĩ & công ty quản lý</h3>
+            <ul>
+              <li>Phí khởi tạo và sử dụng hệ thống</li>
+              <li>Phí triển khai Artist Season</li>
+              <li>Phí tùy biến và vận hành</li>
+              <li>Gói dữ liệu và analytics</li>
+            </ul>
+          </article>
+          <article class="revenue reveal">
+            <h3>Fandom</h3>
+            <ul>
+              <li>Vé tham gia và VIP access</li>
+              <li>Membership</li>
+              <li>Nội dung độc quyền</li>
+              <li>Merchandise và gói superfan</li>
+            </ul>
+          </article>
+          <article class="revenue reveal">
+            <h3>Thương hiệu</h3>
+            <ul>
+              <li>Tài trợ Artist Season</li>
+              <li>Branded experience</li>
+              <li>Product placement và sampling</li>
+              <li>Co-branded merchandise</li>
+            </ul>
+          </article>
+        </div>
+        <div class="formula reveal">Phí triển khai cố định + tỷ lệ chia sẻ trên giao dịch</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Artist-first</div>
+          <h2>Minh bạch trước khi nói đến tỷ lệ.</h2>
+          <p class="lead">Một bản nhạc có thể liên quan đến nhiều chủ sở hữu quyền. Vì vậy, lời hứa đúng không phải “toàn bộ tiền về nghệ sĩ”, mà là dòng tiền được ghi nhận và phân bổ rõ ràng.</p>
+        </div>
+
+        <div class="rights-grid">
+          <article class="rights-card reveal"><div class="num">01 · MINH BẠCH</div><h3>Biết doanh thu đến từ đâu</h3><p>Hiển thị nguồn thu, chi phí khấu trừ, phần của hệ thống và phần của từng chủ thể quyền.</p></article>
+          <article class="rights-card reveal"><div class="num">02 · TRUY XUẤT</div><h3>Gắn giao dịch với nội dung</h3><p>Mỗi lượt sử dụng hoặc giao dịch được liên kết với nghệ sĩ, campaign và thỏa thuận phân chia.</p></article>
+          <article class="rights-card reveal"><div class="num">03 · QUYỀN RÕ RÀNG</div><h3>Bắt đầu từ phạm vi kiểm soát được</h3><p>Ưu tiên nghệ sĩ độc lập, master tự sở hữu và nội dung được cấp phép trực tiếp.</p></article>
+        </div>
+
+        <p class="muted reveal" style="margin-top:24px">Tham khảo cấu trúc quyền âm nhạc từ <a href="https://www.wipo.int/en/web/music" target="_blank" rel="noopener">WIPO</a>.</p>
+      </div>
+    </section>
+
+    <section id="pilot">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Pilot</div>
+          <h2>Không xây toàn bộ platform trước khi có người dùng.</h2>
+          <p class="lead">Bắt đầu với một nghệ sĩ, một fandom đang hoạt động, một cột mốc âm nhạc và một mục tiêu thương mại cụ thể.</p>
+        </div>
+
+        <div class="pilot-shell">
+          <article class="pilot-card reveal">
+            <h3>Một Artist Season cho single hoặc album mới</h3>
+            <div class="pilot-stack">
+              <div class="pilot-step"><span>1</span><div>Trang giới thiệu chiến dịch</div></div>
+              <div class="pilot-step"><span>2</span><div>Listening Room</div></div>
+              <div class="pilot-step"><span>3</span><div>Phiên tương tác cùng nghệ sĩ</div></div>
+              <div class="pilot-step"><span>4</span><div>Fan Quest đơn giản</div></div>
+              <div class="pilot-step"><span>5</span><div>Membership hoặc merchandise giới hạn</div></div>
+              <div class="pilot-step"><span>6</span><div>Fan profile và Artist Dashboard</div></div>
+            </div>
+          </article>
+
+          <article class="gate reveal">
+            <div class="tag">Decision Gate</div>
+            <h3>Pilot cần trả lời ba câu hỏi trước khi mở rộng.</h3>
+            <div class="gate-list">
+              <div class="gate-item"><strong>01</strong><span>Fan có thực sự tham gia và quay lại?</span></div>
+              <div class="gate-item"><strong>02</strong><span>Hoạt động có tạo ra giao dịch?</span></div>
+              <div class="gate-item"><strong>03</strong><span>Nghệ sĩ có muốn tiếp tục sử dụng?</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Đánh giá cơ hội</div>
+          <h2>Ý tưởng có cơ sở, nhưng chỉ nên mở rộng sau khi unit economics được chứng minh.</h2>
+        </div>
+
+        <div class="proscons">
+          <article class="list-card pro reveal">
+            <h3>Lợi thế</h3>
+            <ul class="clean-list">
+              <li>Bắt đầu từ nhu cầu có thật của nghệ sĩ và fandom.</li>
+              <li>Tập trung vào nhóm có mức độ gắn kết cao.</li>
+              <li>Không phụ thuộc vào traffic thường trực.</li>
+              <li>Có thể module hóa và tái sử dụng.</li>
+              <li>Có nhiều nguồn thu ngoài streaming.</li>
+              <li>Phù hợp với năng lực phát triển không gian số tương tác.</li>
+            </ul>
+          </article>
+
+          <article class="list-card con reveal">
+            <h3>Rủi ro</h3>
+            <ul class="clean-list">
+              <li>Phụ thuộc mạnh vào sức hút và mức độ tham gia của nghệ sĩ.</li>
+              <li>Fan có thể không muốn tạo thêm tài khoản.</li>
+              <li>Tùy biến quá sâu dễ biến sản phẩm thành dịch vụ agency.</li>
+              <li>Bản quyền cần được xử lý trước khi phát hành.</li>
+              <li>Chi phí vận hành đồng thời có thể tăng nhanh.</li>
+              <li>Doanh thu trên mỗi mùa hiện chưa được kiểm chứng.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Hướng mở rộng</div>
+          <h2>Giữ trọng tâm MVP. Tách rõ những cơ hội dài hạn.</h2>
+        </div>
+        <div class="future">
+          <article class="future-card reveal">
+            <div class="tag">Future business line</div>
+            <h3>Music Business Infrastructure</h3>
+            <p>Dịch vụ phát nhạc có bản quyền cho café, nhà hàng, khách sạn và retail là một thị trường riêng về khách hàng, UX và sales cycle.</p>
+            <p class="muted">Có thể dùng chung rights management, streaming, analytics và thanh toán; không đưa vào MVP.</p>
+          </article>
+          <article class="future-card reveal">
+            <div class="tag">Future module</div>
+            <h3>Virtual Karaoke</h3>
+            <p>Phù hợp khi trở thành hoạt động fandom: fan ở xa cùng hát, nghệ sĩ tham gia, khán giả bình chọn và AI hỗ trợ âm thanh.</p>
+            <p class="muted">Không phát triển như một dòng sản phẩm karaoke truyền thống.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="decision" class="final">
+      <div class="wrap final-inner reveal">
+        <div class="eyebrow">Đề xuất triển khai</div>
+        <h2>Không duyệt một Music Metaverse hoàn chỉnh.</h2>
+        <p>Duyệt việc kiểm chứng một Artist Season với nghệ sĩ và fandom thật. Chỉ mở rộng khi hoạt động tạo ra mức tham gia, giao dịch và nhu cầu tái sử dụng đủ rõ.</p>
+        <div class="decision">
+          <div>01 · Fan tham gia</div>
+          <div>02 · Có giao dịch</div>
+          <div>03 · Nghệ sĩ quay lại</div>
+        </div>
+        <div class="quote" style="max-width:850px;margin:42px auto 0;text-align:left">
+          Không xây thêm một nơi để fan xem nghệ sĩ. Xây một hệ thống để fan thực sự trở thành một phần trong hành trình của nghệ sĩ.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong style="color:#d8dce6">Music Experience Engine</strong><br>
+        Hệ thống giúp nghệ sĩ biến từng cột mốc âm nhạc thành một hoạt động tương tác có thể triển khai, đo lường và tạo doanh thu cùng fandom.
+      </div>
+      <div class="sources">
+        <a href="https://luminatedata.com/blog/supercharge-your-super-fan-strategy/" target="_blank" rel="noopener">Luminate</a>
+        <a href="https://bandcamp.com/about" target="_blank" rel="noopener">Bandcamp</a>
+        <a href="https://www.wipo.int/en/web/music" target="_blank" rel="noopener">WIPO</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('show');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {threshold: .12});
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    const sections = [...document.querySelectorAll('section[id]')];
+    const navLinks = [...document.querySelectorAll('.nav-links a')];
+    const activateNav = () => {
+      let current = '';
+      sections.forEach(section => {
+        const top = section.offsetTop - 180;
+        if(window.scrollY >= top) current = section.id;
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    };
+    window.addEventListener('scroll', activateNav, {passive:true});
+    activateNav();
+  </script>
+</body>
+</html>
